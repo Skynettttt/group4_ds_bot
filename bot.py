@@ -293,7 +293,18 @@ def main():
     logger.info(f"TARGET_CHAT_ID: {TARGET_CHAT_ID}")
     logger.info("=" * 60)
 
-    application.run_polling(allowed_updates=Update.ALL_TYPES)
+    # Запуск с обработкой ошибок и автоматическим переподключением
+    try:
+        application.run_polling(
+            allowed_updates=Update.ALL_TYPES,
+            drop_pending_updates=True,  # Игнорировать старые обновления при перезапуске
+            close_loop=False,  # Не закрывать event loop при ошибках
+        )
+    except KeyboardInterrupt:
+        logger.info("Бот остановлен пользователем")
+    except Exception as e:
+        logger.error(f"Критическая ошибка: {e}")
+        raise
 
 
 if __name__ == "__main__":
